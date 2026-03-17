@@ -1,0 +1,72 @@
+(decided to downgrade to python 3.8 since it wasn’t available
+conda update conda
+conda create -n hsf38 python=3.8 -y
+conda activate hsf38
+docker run -it --rm -v C:/Users/jelly/hippocampus_project/results/say-finalpreprocessed:/input -v C:/Users/jelly/hippocampus_project/results/hsf_new_output:/output hsf:latest
+pip install onnxruntime)
+FROM python:3.9
+
+
+
+Save as batchfile:
+cat > process_hsf_direct.sh << 'EOF'
+for group in /input/*; do
+  [ -d "$group" ] || continue
+  group_name=$(basename "$group")
+  echo "Processing group: $group_name"
+  for subj in "$group"/*; do
+    [ -d "$subj" ] || continue
+    subj_name=$(basename "$subj")
+    in_file="$subj/$subj_name.nii.nii_registered.nii.gz"
+    out_file="/output/${subj_name}_hsf_seg.nii.gz"
+    if [ -f "$in_file" ]; then
+      echo "Segmenting $subj_name..."
+      hsf files.path="$(dirname "$in_file")" files.pattern="$(basename "$in_file")" files.output_dir="/output"
+    else
+      echo "Missing input for $subj_name"
+    fi
+  done
+done
+EOF
+
+
+
+Run as dockerfile
+
+
+RUN apt-get update && apt-get install -y \
+    git \
+    build-essential \
+    cmake \
+    ninja-build \
+    libglib2.0-0 \
+    libsm6 \
+    libxrender1 \
+    libxext6 \
+    zlib1g-dev \
+    libbz2-dev \
+    liblzma-dev \
+    libpng-dev \
+    libexpat1-dev \
+    libtiff-dev \
+    libjpeg-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /data
+
+RUN pip install --upgrade pip setuptools wheel
+RUN pip install onnxruntime
+RUN pip install hsf
+
+CMD ["bash"]
+
+
+
+
+
+
+Then run following on the root
+chmod +x process_hsf_python.sh
+./process_hsf_python.sh
+
+

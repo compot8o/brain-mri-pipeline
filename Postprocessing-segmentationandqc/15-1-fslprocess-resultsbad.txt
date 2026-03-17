@@ -1,0 +1,12 @@
+in powershell
+docker pull alerokhin/fsl6.0
+docker build -t myfsl:5.0 .
+docker run -it -v C:/Users/jelly/hippocampus_project:/data myfsl:5.0 bash
+Inside the container:
+for group in ad mci nc; do
+  cd /data/data/processed/$group
+  for f in *.nii.nii_registered.nii.gz; do
+    subj=${f%%.nii.nii_registered.nii.gz}
+    run_first_all -i "$f" -o "/data/results/hippocampus_fsl/${subj}_" -s L_Hipp,R_Hipp -d
+  done
+done
